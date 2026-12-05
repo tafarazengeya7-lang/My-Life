@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>My Dashboard</title>
+
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #151c30;
+      --surface-light: #1e2941;
+      --primary: #4388ff;
+      --primary-light: #75aaff;
+      --text: #f5f7ff;
+      --muted: #94a3b8;
+      --border: #293650;
+      --success: #36d399;
+      --danger: #ff647c;
+      --nav-height: 78px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 3px;
+    }
+
+    .app {
+      max-width: 600px;
+      margin: auto;
+      min-height: 100dvh;
+      padding-bottom: calc(
+        var(--nav-height) + env(safe-area-inset-bottom) + 25px
+      );
+    }
+
+    /* HEADER */
+
+    header {
+      padding: calc(25px + env(safe-area-inset-top)) 22px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .greeting {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      font-size: 27px;
+      font-weight: 750;
+      letter-spacing: -0.8px;
+    }
+
+    .backup-button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* PAGES */
+
+    .page {
+      display: none;
+      padding: 12px 20px 25px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    /* CARDS */
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    /* TODO STATS */
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 17px 12px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 25px;
+      font-weight: 750;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .blue {
+      color: var(--primary-light);
+    }
+
+    .green {
+      color: var(--success);
+    }
+
+    /* PROGRESS */
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      height: 9px;
+      background: var(--surface-light);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4388ff, #36d399);
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+
+    /* ADD TASK */
+
+    .task-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .task-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .task-input::placeholder {
+      color: var(--muted);
+    }
+
+    .add-button {
+      border: none;
+      border-radius: 13px;
+      padding: 0 20px;
+      background: var(--primary);
+      color: white;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    /* FILTERS */
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter {
+      flex: 1;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .filter.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    /* TASK LIST */
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+    }
+
+    .task-checkbox {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .task-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .delete-button {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 21px;
+      padding: 7px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 45px 15px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .empty-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    /* PLACEHOLDERS */
+
+    .placeholder {
+      text-align: center;
+      padding: 55px 20px;
+    }
+
+    .placeholder-icon {
+      font-size: 55px;
+      margin-bottom: 18px;
+    }
+
+    .placeholder h2 {
+      font-size: 23px;
+      margin-bottom: 12px;
+    }
+
+    .placeholder p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .coming-soon {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 9px 15px;
+      border-radius: 30px;
+      background: rgba(67, 136, 255, 0.12);
+      color: var(--primary-light);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* BOTTOM NAVIGATION */
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 600px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #121a2d;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 100;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .nav-icon {
+      font-size: 24px;
+    }
+
+    .nav-item.active {
+      color: var(--primary-light);
+    }
+
+    /* BACKUP MENU */
+
+    .backup-menu {
+      position: fixed;
+      top: calc(85px + env(safe-area-inset-top));
+      right: max(20px, calc((100vw - 600px) / 2 + 20px));
+      width: 210px;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 8px;
+      z-index: 200;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+    }
+
+    .backup-menu[hidden] {
+      display: none;
+    }
+
+    .backup-menu button {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .backup-menu button:active {
+      background: var(--surface);
+    }
+
+    /* NOTIFICATION */
+
+    .toast {
+      position: fixed;
+      bottom: calc(95px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #263653;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 300;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 360px) {
+      header {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .page {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .header-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+
+  <header>
+    <div>
+      <div class="greeting" id="greeting">Your personal space</div>
+      <div class="header-title" id="pageTitle">My To-Do List</div>
+    </div>
+
+    <button
+      class="backup-button"
+      id="backupToggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="backupMenu"
+    >
+      ⚙ Backup
+    </button>
+  </header>
+
+  <!-- BACKUP MENU -->
+
+  <div class="backup-menu" id="backupMenu" hidden>
+    <button type="button" id="exportButton">
+      📤 Export Backup
+    </button>
+
+    <button type="button" id="importButton">
+      📥 Import Backup
+    </button>
+  </div>
+
+  <input
+    type="file"
+    id="importFile"
+    accept=".json,application/json"
+    hidden
+  >
+
+  <!-- GYM PAGE -->
+
+  <section class="page" id="gymPage">
+
+    <div class="card placeholder">
+
+      <div class="placeholder-icon">🏋️</div>
+
+      <h2>Gym Tracker</h2>
+
+      <p>
+        Your future workout dashboard.
+        Track exercises, sets, reps, weights
+        and your progress over time.
+      </p>
+
+      <span class="coming-soon">COMING SOON</span>
+
+    </div>
+
+  </section>
+
+  <!-- TODO PAGE -->
+
+  <section class="page active" id="todoPage">
+
+    <div class="section-title">Stay on track ✨</div>
+
+    <div class="section-subtitle">
+      Organise your tasks and get things done.
+    </div>
+
+    <!-- STATS -->
+
+    <div class="stats">
+
+      <div class="stat">
+        <div class="stat-number blue" id="totalCount">0</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-number" id="pendingCount">0</div>
+        <div class="stat-label">Remaining</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-number green" id="completedCount">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+
+    </div>
+
+    <!-- PROGRESS -->
+
+    <div class="card">
+
+      <div class="progress-label">
+        <span>Task Progress</span>
+        <span id="progressPercent">0%</span>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          id="progressFill"
+          role="progressbar"
+          aria-label="Task completion"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        ></div>
+      </div>
+
+    </div>
+
+    <!-- ADD TASK -->
+
+    <form class="card" id="taskForm">
+
+      <div class="section-title" style="font-size:17px;margin-bottom:15px;">
+        Add a Task
+      </div>
+
+      <div class="task-input-row">
+
+        <input
+          class="task-input"
+          type="text"
+          id="taskInput"
+          placeholder="What needs doing?"
+          maxlength="200"
+          autocomplete="off"
+          aria-label="New task"
+          required
+        >
+
+        <button class="add-button" type="submit" aria-label="Add task">
+          +
+        </button>
+
+      </div>
+
+    </form>
+
+    <!-- FILTERS -->
+
+    <div class="filters" aria-label="Task filters">
+
+      <button class="filter active" type="button" data-filter="all">
+        All
+      </button>
+
+      <button class="filter" type="button" data-filter="active">
+        To Do
+      </button>
+
+      <button class="filter" type="button" data-filter="completed">
+        Done
+      </button>
+
+    </div>
+
+    <!-- TASK LIST -->
+
+    <div class="task-list" id="taskList"></div>
+
+  </section>
+
+  <!-- HABITS PAGE -->
+
+  <section class="page" id="habitsPage">
+
+    <div class="card placeholder">
+
+      <div class="placeholder-icon">🔥</div>
+
+      <h2>Habit Tracker</h2>
+
+      <p>
+        Build better routines.
+        Track daily habits, maintain streaks
+        and see your consistency improve.
+      </p>
+
+      <span class="coming-soon">COMING SOON</span>
+
+    </div>
+
+  </section>
+
+  <!-- BUDGET PAGE -->
+
+  <section class="page" id="budgetPage">
+
+    <div class="card placeholder">
+
+      <div class="placeholder-icon">💷</div>
+
+      <h2>Budget Tracker</h2>
+
+      <p>
+        Take control of your finances.
+        Track income, spending, bills,
+        savings and monthly budgets.
+      </p>
+
+      <span class="coming-soon">COMING SOON</span>
+
+    </div>
+
+  </section>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav" aria-label="Main navigation">
+
+  <button class="nav-item" type="button" data-page="gym">
+    <span class="nav-icon">🏋️</span>
+    <span>Gym</span>
+  </button>
+
+  <button class="nav-item active" type="button" data-page="todo" aria-current="page">
+    <span class="nav-icon">✅</span>
+    <span>To-Do</span>
+  </button>
+
+  <button class="nav-item" type="button" data-page="habits">
+    <span class="nav-icon">🔥</span>
+    <span>Habits</span>
+  </button>
+
+  <button class="nav-item" type="button" data-page="budget">
+    <span class="nav-icon">💷</span>
+    <span>Budget</span>
+  </button>
+
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+  "use strict";
+
+  /* ==============================
+     STORAGE
+  ============================== */
+
+  const STORAGE_KEY = "myPersonalDashboard_v1";
+
+  function defaultData() {
+    return {
+      version: 1,
+      tasks: []
+    };
+  }
+
+  function isValidTask(task) {
+    return (
+      task !== null &&
+      typeof task === "object" &&
+      typeof task.id === "string" &&
+      task.id.length > 0 &&
+      typeof task.text === "string" &&
+      task.text.length > 0 &&
+      task.text.length <= 200 &&
+      typeof task.completed === "boolean" &&
+      typeof task.createdAt === "string"
+    );
+  }
+
+  function isValidData(value) {
+    return (
+      value !== null &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      value.version === 1 &&
+      Array.isArray(value.tasks) &&
+      value.tasks.length <= 10000 &&
+      value.tasks.every(isValidTask) &&
+      new Set(value.tasks.map(task => task.id)).size === value.tasks.length
+    );
+  }
+
+  function loadData() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) {
+        return defaultData();
+      }
+
+      const parsed = JSON.parse(saved);
+
+      if (isValidData(parsed)) {
+        return parsed;
+      }
+
+      showToast("Saved data has an unsupported format.");
+    } catch (error) {
+      console.error("Storage error:", error);
+      showToast("Could not load saved data.");
+    }
+
+    return defaultData();
+  }
+
+  let appData = defaultData();
+  let currentFilter = "all";
+  let currentPage = "todo";
+
+  function saveData() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(appData)
+      );
+
+      return true;
+    } catch (error) {
+      console.error("Save failed:", error);
+      showToast("Could not save. Export a backup.");
+      return false;
+    }
+  }
+
+  /* ==============================
+     NOTIFICATIONS
+  ============================== */
+
+  let toastTimer;
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.hidden = false;
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 3000);
+  }
+
+  /* ==============================
+     NAVIGATION
+  ============================== */
+
+  const pageTitles = {
+    gym: "My Gym",
+    todo: "My To-Do List",
+    habits: "My Habits",
+    budget: "My Budget"
+  };
+
+  function switchPage(page) {
+    if (!Object.prototype.hasOwnProperty.call(pageTitles, page)) {
+      return;
+    }
+
+    currentPage = page;
+
+    document.querySelectorAll(".page").forEach(section => {
+      section.classList.remove("active");
+    });
+
+    document.getElementById(page + "Page").classList.add("active");
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+      const selected = button.dataset.page === page;
+
+      button.classList.toggle("active", selected);
+
+      if (selected) {
+        button.setAttribute("aria-current", "page");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
+
+    document.getElementById("pageTitle").textContent =
+      pageTitles[page];
+
+    closeBackupMenu();
+
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll(".nav-item").forEach(button => {
+    button.addEventListener("click", () => {
+      switchPage(button.dataset.page);
+    });
+  });
+
+  /* ==============================
+     TASK MANAGEMENT
+  ============================== */
+
+  function createTaskId() {
+    if (window.crypto && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+
+    return (
+      Date.now().toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2)
+    );
+  }
+
+  function addTask(text) {
+    const cleanText = text.trim();
+
+    if (!cleanText) {
+      showToast("Please enter a task.");
+      return;
+    }
+
+    const task = {
+      id: createTaskId(),
+      text: cleanText,
+      completed: false,
+      createdAt: new Date().toISOString()
+    };
+
+    appData.tasks.unshift(task);
+
+    saveData();
+    renderTasks();
+  }
+
+  function toggleTask(id) {
+    const task = appData.tasks.find(task => task.id === id);
+
+    if (!task) return;
+
+    task.completed = !task.completed;
+
+    saveData();
+    renderTasks();
+  }
+
+  function deleteTask(id) {
+    appData.tasks = appData.tasks.filter(task => task.id !== id);
+
+    saveData();
+    renderTasks();
+
+    showToast("Task deleted");
+  }
+
+  /* ==============================
+     TASK RENDERING
+  ============================== */
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+
+    list.replaceChildren();
+
+    const total = appData.tasks.length;
+
+    const completed = appData.tasks.filter(
+      task => task.completed
+    ).length;
+
+    const pending = total - completed;
+
+    const percentage = total > 0
+      ? Math.round((completed / total) * 100)
+      : 0;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("pendingCount").textContent = pending;
+    document.getElementById("completedCount").textContent = completed;
+
+    document.getElementById("progressPercent").textContent =
+      percentage + "%";
+
+    const progressFill = document.getElementById("progressFill");
+
+    progressFill.style.width = percentage + "%";
+    progressFill.setAttribute("aria-valuenow", percentage);
+
+    let filteredTasks = appData.tasks;
+
+    if (currentFilter === "active") {
+      filteredTasks = appData.tasks.filter(
+        task => !task.completed
+      );
+    }
+
+    if (currentFilter === "completed") {
+      filteredTasks = appData.tasks.filter(
+        task => task.completed
+      );
+    }
+
+    if (filteredTasks.length === 0) {
+      const empty = document.createElement("div");
+
+      empty.className = "empty-state";
+
+      const icon = document.createElement("div");
+      icon.className = "empty-icon";
+      icon.textContent = "📝";
+
+      const message = document.createElement("div");
+
+      if (currentFilter === "completed") {
+        message.textContent = "No completed tasks yet.";
+      } else if (currentFilter === "active") {
+        message.textContent = "All caught up! Nothing left to do.";
+      } else {
+        message.textContent =
+          "No tasks yet. Add your first task above!";
+      }
+
+      empty.append(icon, message);
+      list.appendChild(empty);
+
+      return;
+    }
+
+    filteredTasks.forEach(task => {
+      const item = document.createElement("div");
+
+      item.className = "task-item";
+
+      if (task.completed) {
+        item.classList.add("completed");
+      }
+
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+      checkbox.className = "task-checkbox";
+      checkbox.checked = task.completed;
+      checkbox.setAttribute(
+        "aria-label",
+        (task.completed ? "Mark incomplete: " : "Complete: ") +
+        task.text
+      );
+
+      checkbox.addEventListener("change", () => {
+        toggleTask(task.id);
+      });
+
+      const text = document.createElement("span");
+
+      text.className = "task-text";
+      text.textContent = task.text;
+
+      const deleteButton = document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.className = "delete-button";
+      deleteButton.textContent = "×";
+      deleteButton.setAttribute(
+        "aria-label",
+        "Delete task: " + task.text
+      );
+
+      deleteButton.addEventListener("click", () => {
+        deleteTask(task.id);
+      });
+
+      item.append(checkbox, text, deleteButton);
+
+      list.appendChild(item);
+    });
+  }
+
+  /* ==============================
+     TASK FORM
+  ============================== */
+
+  document.getElementById("taskForm").addEventListener(
+    "submit",
+    event => {
+      event.preventDefault();
+
+      const input = document.getElementById("taskInput");
+
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      addTask(text);
+
+      input.value = "";
+      input.focus();
+    }
+  );
+
+  /* ==============================
+     FILTERS
+  ============================== */
+
+  document.querySelectorAll(".filter").forEach(button => {
+    button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter;
+
+      document.querySelectorAll(".filter").forEach(filter => {
+        filter.classList.toggle(
+          "active",
+          filter === button
+        );
+      });
+
+      renderTasks();
+    });
+  });
+
+  /* ==============================
+     BACKUP MENU
+  ============================== */
+
+  const backupMenu = document.getElementById("backupMenu");
+  const backupToggle = document.getElementById("backupToggle");
+
+  function closeBackupMenu() {
+    backupMenu.hidden = true;
+    backupToggle.setAttribute("aria-expanded", "false");
+  }
+
+  backupToggle.addEventListener("click", event => {
+    event.stopPropagation();
+
+    backupMenu.hidden = !backupMenu.hidden;
+
+    backupToggle.setAttribute(
+      "aria-expanded",
+      String(!backupMenu.hidden)
+    );
+  });
+
+  document.addEventListener("click", event => {
+    if (
+      !backupMenu.contains(event.target) &&
+      !backupToggle.contains(event.target)
+    ) {
+      closeBackupMenu();
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeBackupMenu();
+    }
+  });
+
+  /* ==============================
+     EXPORT BACKUP
+  ============================== */
+
+  document.getElementById("exportButton").addEventListener(
+    "click",
+    () => {
+      closeBackupMenu();
+
+      const backup = {
+        ...appData,
+        exportedAt: new Date().toISOString()
+      };
+
+      const json = JSON.stringify(backup, null, 2);
+
+      const blob = new Blob(
+        [json],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+
+      const date = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.download = "dashboard-backup-" + date + ".json";
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+
+      showToast("Backup exported successfully!");
+    }
+  );
+
+  /* ==============================
+     IMPORT BACKUP
+  ============================== */
+
+  const importFile = document.getElementById("importFile");
+
+  document.getElementById("importButton").addEventListener(
+    "click",
+    () => {
+      closeBackupMenu();
+      importFile.click();
+    }
+  );
+
+  importFile.addEventListener("change", async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("Backup file is too large.");
+      }
+
+      const text = await file.text();
+
+      const imported = JSON.parse(text);
+
+      if (!isValidData(imported)) {
+        throw new Error("Invalid or unsupported backup format.");
+      }
+
+      const confirmed = confirm(
+        "Import this backup?\n\n" +
+        "This will replace your current dashboard data."
+      );
+
+      if (!confirmed) return;
+
+      const previousData = appData;
+
+      appData = {
+        version: 1,
+        tasks: imported.tasks.map(task => ({
+          id: task.id,
+          text: task.text,
+          completed: task.completed,
+          createdAt: task.createdAt
+        }))
+      };
+
+      if (!saveData()) {
+        appData = previousData;
+        return;
+      }
+
+      currentFilter = "all";
+
+      document.querySelectorAll(".filter").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.filter === "all"
+        );
+      });
+
+      renderTasks();
+
+      showToast("Backup restored successfully!");
+
+    } catch (error) {
+      console.error("Import failed:", error);
+
+      alert(
+        "Unable to import backup.\n\n" +
+        error.message
+      );
+    } finally {
+      importFile.value = "";
+    }
+  });
+
+  /* ==============================
+     GREETING
+  ============================== */
+
+  function updateGreeting() {
+    const hour = new Date().getHours();
+
+    let greeting;
+
+    if (hour < 12) {
+      greeting = "Good morning ☀️";
+    } else if (hour < 17) {
+      greeting = "Good afternoon 👋";
+    } else {
+      greeting = "Good evening 🌙";
+    }
+
+    document.getElementById("greeting").textContent = greeting;
+  }
+
+  /* ==============================
+     INITIALISE APP
+  ============================== */
+
+  function initialiseApp() {
+    appData = loadData();
+
+    updateGreeting();
+
+    renderTasks();
+
+    switchPage("todo");
+  }
+
+  initialiseApp();
+
+</script>
+
+</body>
+</html>
