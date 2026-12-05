@@ -498,27 +498,323 @@
     hidden
   >
 
-  <!-- GYM PAGE -->
+<!-- WINTER ARC GYM PAGE -->
 
-  <section class="page" id="gymPage">
+<section class="page" id="gymPage">
 
-    <div class="card placeholder">
+  <div class="winter-arc">
 
-      <div class="placeholder-icon">🏋️</div>
+    <div class="winter-hero">
+      <div class="winter-label">TRAINING SEASON</div>
+      <h1>WINTER ARC</h1>
+      <p>SHOW UP. BUILD CONSISTENCY.</p>
+    </div>
 
-      <h2>Gym Tracker</h2>
+    <div id="winterDashboard">
 
-      <p>
-        Your future workout dashboard.
-        Track exercises, sets, reps, weights
-        and your progress over time.
-      </p>
+      <div class="winter-programme">
 
-      <span class="coming-soon">COMING SOON</span>
+        <div class="winter-row">
+          <span>WEEK 01 / 06</span>
+          <span>42 DAYS LEFT</span>
+        </div>
+
+        <div class="winter-progress">
+          <div class="winter-progress-fill"></div>
+        </div>
+
+      </div>
+
+      <div class="winter-card">
+
+        <div class="winter-label">
+          TODAY'S WORKOUT
+        </div>
+
+        <h2>Upper Body</h2>
+
+        <p>55 min · 4 exercises</p>
+
+        <p class="winter-muted">
+          Bench Press · Incline Press · Shoulder Press
+        </p>
+
+        <button
+          class="winter-primary"
+          onclick="startWinterWorkout()"
+        >
+          START WORKOUT →
+        </button>
+
+      </div>
+
+      <button
+        class="winter-text-button"
+        onclick="startWinterWorkout(true)"
+      >
+        + Start Free Workout
+      </button>
+
+      <h3 class="winter-heading">THIS WEEK</h3>
+
+      <div class="winter-stats">
+
+        <div>
+          <strong id="winterSessions">0 / 4</strong>
+          <span>Sessions</span>
+        </div>
+
+        <div>
+          <strong id="winterPBs">0</strong>
+          <span>New PBs</span>
+        </div>
+
+        <div>
+          <strong id="winterTotal">0</strong>
+          <span>Total Workouts</span>
+        </div>
+
+      </div>
+
+      <div class="winter-quick-links">
+
+        <button onclick="winterShowProgress()">
+          <strong>↗ Progress</strong>
+          <small>Strength & History</small>
+        </button>
+
+        <button onclick="winterShowCoach()">
+          <strong>▢ Ask Your Coach</strong>
+          <small>Training Guidance</small>
+        </button>
+
+      </div>
+
+      <div class="winter-card winter-recovery">
+        <div class="winter-label">NEXT: RECOVERY</div>
+        <p>15 min · Mobility & Stretching</p>
+      </div>
 
     </div>
 
-  </section>
+    <!-- ACTIVE WORKOUT -->
+
+    <div id="winterWorkout" hidden>
+
+      <button
+        class="winter-back"
+        onclick="winterBack()"
+      >
+        ← Back
+      </button>
+
+      <h2 id="winterWorkoutTitle">Upper Body</h2>
+
+      <p id="winterElapsed">00:00 elapsed</p>
+
+      <div class="winter-progress">
+        <div
+          class="winter-progress-fill"
+          id="winterWorkoutProgress"
+        ></div>
+      </div>
+
+      <div class="winter-exercise-image">
+        FOCUS. CONTROL. REPEAT.
+      </div>
+
+      <h2 id="winterExerciseName">Bench Press</h2>
+
+      <p id="winterExerciseMuscles">
+        Chest · Triceps
+      </p>
+
+      <div class="winter-card">
+
+        <div class="winter-row">
+          <strong id="winterSetCount">
+            SET 1 OF 4
+          </strong>
+
+          <span id="winterTarget">
+            8–10 reps
+          </span>
+        </div>
+
+        <div
+          class="winter-set-progress"
+          id="winterSetProgress"
+        ></div>
+
+      </div>
+
+      <div class="winter-input-grid">
+
+        <div class="winter-card">
+
+          <div class="winter-label">
+            WEIGHT (KG)
+          </div>
+
+          <div class="winter-adjust">
+
+            <button onclick="winterAdjustWeight(-2.5)">
+              −
+            </button>
+
+            <strong id="winterWeight">40</strong>
+
+            <button onclick="winterAdjustWeight(2.5)">
+              +
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="winter-card">
+
+          <div class="winter-label">
+            REPS
+          </div>
+
+          <div class="winter-adjust">
+
+            <button onclick="winterAdjustReps(-1)">
+              −
+            </button>
+
+            <strong id="winterReps">10</strong>
+
+            <button onclick="winterAdjustReps(1)">
+              +
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <p
+        class="winter-muted"
+        id="winterPrevious"
+      >
+        No previous workout recorded
+      </p>
+
+      <div class="winter-card">
+
+        <div class="winter-row">
+
+          <div>
+            <div class="winter-label">
+              TEMPO GUIDE
+            </div>
+
+            <p>Lower 2s · Lift 1s</p>
+          </div>
+
+          <input
+            type="checkbox"
+            id="winterTempoEnabled"
+          >
+
+        </div>
+
+        <button
+          class="winter-secondary"
+          onclick="winterToggleTempo()"
+        >
+          Start Tempo
+        </button>
+
+        <p id="winterTempoDisplay"></p>
+
+      </div>
+
+      <div class="winter-card">
+
+        <div class="winter-label">
+          REST TIMER
+        </div>
+
+        <div
+          class="winter-timer"
+          id="winterRestDisplay"
+        >
+          02:00
+        </div>
+
+        <p class="winter-muted" id="winterRestStatus">
+          Starts after completing your set
+        </p>
+
+        <div class="winter-rest-buttons">
+
+          <button onclick="winterAddRest()">
+            +30 SEC
+          </button>
+
+          <button onclick="winterSkipRest()">
+            SKIP REST
+          </button>
+
+        </div>
+
+      </div>
+
+      <button
+        class="winter-primary"
+        id="winterCompleteButton"
+        onclick="winterCompleteSet()"
+      >
+        ✓ COMPLETE SET
+      </button>
+
+      <button
+        class="winter-text-button"
+        onclick="winterFinishWorkout()"
+      >
+        Finish Workout
+      </button>
+
+    </div>
+
+    <!-- WORKOUT COMPLETE -->
+
+    <div id="winterComplete" hidden>
+
+      <div class="winter-finish">
+
+        <div class="winter-label">
+          WINTER ARC
+        </div>
+
+        <h1>WORKOUT COMPLETE.</h1>
+
+        <p>Another day stronger.</p>
+
+        <div
+          class="winter-card"
+          id="winterWorkoutSummary"
+        ></div>
+
+        <button
+          class="winter-primary"
+          onclick="winterBack()"
+        >
+          BACK TO DASHBOARD
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
 
   <!-- TODO PAGE -->
 
